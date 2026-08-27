@@ -2,11 +2,12 @@
 
 ## What this is
 
-A privacy-first collection of digital image forensics tools. Every operation runs entirely
-in the user's browser — nothing is uploaded to any server. Built as a single-page app using
+A privacy-first visual verification tool for Globe and Mail editorial staff, evaluating images
+from external sources (wire services, freelancers, social media, reader tips) before publication.
+Every operation runs entirely in the user's browser — nothing is uploaded to any server except
+where a tool explicitly says otherwise (Reverse Image Search). Built as a single-page app using
 vanilla ES modules, no bundler, no build step.
 
-Deployed on Cloudflare Pages: **https://forensics-toolset.pages.dev**  
 Source: **https://github.com/patrickdell/forensics-toolset**
 
 ---
@@ -42,13 +43,17 @@ git push forensics-toolset master
 |-------|--------|
 | Modules | Native ES modules (`type="module"`) |
 | Bundler | None |
-| Metadata parsing | ExifReader via CDN |
-| Metadata injection | piexifjs via CDN |
+| Metadata parsing | ExifReader — vendored locally in `vendor/exif-reader.min.js` |
+| Metadata injection | piexifjs — vendored locally in `vendor/piexif.js` |
 | Image processing | Canvas API + Web Workers |
 | File saving | File System Access API + fallback |
 | Hashing | Web Crypto API (`crypto.subtle.digest`) |
-| CSS | Single `style.css`, custom properties, no framework |
+| CSS | Single `style.css`, custom properties, Globe & Mail editorial design system |
+| Fonts | GM Sans / Pratt, loaded from theglobeandmail.com |
 | Favicon | `favicon.svg` — SVG linked from `<head>` |
+
+Both third-party scripts are vendored (not loaded from a CDN) so the tool works from a static
+Globe-internal deployment without an external network dependency at load time.
 
 ---
 
@@ -57,8 +62,9 @@ git push forensics-toolset master
 ```
 index.html              Single HTML file; all panels live here as <section> elements
 style.css               All styles; CSS custom properties define the design system
-app.js                  Tab routing, image load, shared state, wizard mode, about modal
+app.js                  Tab routing (incl. Home panel), image load, shared state, about modal
 favicon.svg             SVG favicon — magnifying glass over image grid
+README.md               User-facing tool overview
 
 ── Tool modules (each exports one init* function called from app.js) ──
 metadata.js             EXIF/IPTC/XMP extraction + forensic flag checks
@@ -68,16 +74,27 @@ clone.worker.js         Web Worker — block feature extraction + K-nearest-neig
 strip.js                Metadata stripping with keep-date / keep-copyright options
 noise.js                Noise residual analyzer (median filter comparison)
 shadow.js               Shadow & light vector plotter (interactive vector drawing)
-redactor.js             Redaction reversibility checker (blur/pixelation/swirl detection)
-pivot.js                Reverse image search pivot board (Google Lens, TinEye, Yandex, Baidu)
-report.js               Compile findings → window.print() PDF
+sunsolve.js             Sun position solver — checks shadow vectors against claimed location/time
+watermark.js            AI watermark / provenance signal checks (C2PA, IPTC DigitalSourceType, etc.)
+revsearch.js            Reverse image search link-out (Google Lens, TinEye, Yandex, Baidu) — the
+                        only tool that sends image data externally, on explicit user click
+
+── Present but not currently wired into a tab ──
+redactor.js             Redaction reversibility checker (blur/pixelation/swirl detection) — no
+                        panel or nav entry currently references it; left in place, not deleted,
+                        in case it's reinstated
 
 ── Utilities ──
 utils.js                setupDropzone, setActiveChip, saveFile, setProgress,
-                        formatBytes, sha256, escapeHtml
+                        formatBytes, sha256, escapeHtml, flattenExif, falseColorLUT, debounce
 
-── Cloudflare Pages ──
+── Vendored third-party libraries ──
+vendor/exif-reader.min.js   ExifReader, vendored (no CDN dependency)
+vendor/piexif.js            piexifjs, vendored (no CDN dependency)
+
+── Deployment ──
 package.json            { "name": "forensics-toolset", "private": true }
+_headers                Cloudflare Pages response headers
 _redirects              Cloudflare Pages routing stub
 CLAUDE.md               This file
 ```
@@ -86,26 +103,21 @@ CLAUDE.md               This file
 
 ## Design system
 
-Cool-grey palette with clinical aesthetic — images and analysis are the visual focus.
-No light/dark mode toggle — single dark theme optimised for colour-critical analysis.
+Globe and Mail editorial design system (light theme) — GM Sans / Pratt typefaces, red accent,
+newspaper-style rules and serif headings. See `style.css` custom properties (`--globe-red`,
+`--near-black`, `--rule-grey`, etc.) for the full token set.
 
-Key tokens:
+---
 
-| Property | Role | Value |
-|----------|------|-------|
-| `--bg` | Page background | `#0f1117` |
-| `--card` | Panel / card surface | `#1a1d26` |
-| `--card2` | Hover state / inset surface | `#22263a` |
-| `--ink` | Primary text | `#e8eaf0` |
-| `--muted` | Secondary text, labels | `#7a8099` |
-| `--accent` | Interactive highlight | `#4d9fff` |
-| `--accent-hover` | Hover state | `#6ab2ff` |
-| `--line` | Borders and dividers | `#2d3148` |
-| `--success` | Positive finding (green) | `#3ecf8e` |
-| `--warning` | Caution flag (yellow) | `#f5a623` |
-| `--danger` | Suspicious finding (red) | `#ff5f5f` |
-| `--code-bg` | Code/monospace background | `#0a0c14` |
-| `--code-text` | Code/monospace text | `#a8c4ff` |
+## Navigation
+
+`app.js` always starts at the **Home** panel (a 30-second gut-check + 5-minute process guide for
+editorial staff) unless the URL hash names another tab. Loading an image switches away from Home
+to Metadata automatically. Link-out tabs with no relationship to the loaded image (`verify`) hide
+the persistent image loader bar via the `NO_LOADER_TABS` set in `app.js`.
+
+Guided Analysis (wizard mode) is currently commented out in both `app.js` and `index.html`
+pending a rework — do not re-enable without checking why it was disabled.
 
 ---
 
@@ -113,13 +125,15 @@ Key tokens:
 
 1. Create `mytool.js` exporting `export function initMyTool() { … }`.
 2. Add the panel `<section id="panel-mytool">…</section>` in `index.html`.
-3. Add a tab button `<button class="tab-btn" data-tab="mytool">…</button>` in the nav.
+3. Add a tab button `<button class="tab-btn" data-tab="mytool">…</button>` in the nav
+   (and a matching `.nav-drawer-item` in the mobile drawer).
 4. Register the panel in `app.js` `panels` map: `mytool: 'panel-mytool'`.
 5. Import and call `initMyTool()` from `app.js`.
 6. In `initMyTool`, register `fts:loaded` listener and wire any button/chip listeners.
    **All addEventListener calls go in init*, not inside the fts:loaded handler** —
    the fts:loaded handler fires on every image load and would stack duplicate listeners.
-7. Store results in `results.mytool = { … }` for the report.
+7. If the tool sends data externally (unlike everything else here), say so explicitly in the
+   "About this tool" explainer and in a visible notice — see `revsearch.js` / its panel copy.
 
 ---
 
@@ -138,7 +152,7 @@ export const img = {
 };
 
 export const results = {
-  meta: null, ela: null, clone: null, strip: null,
+  meta: null, ela: null, noise: null, clone: null, strip: null, watermark: null,
 };
 ```
 
@@ -198,6 +212,9 @@ chips in the container and adds it to `activeBtn`.
 | `formatBytes` | `(bytes)` | Human-readable file size |
 | `sha256` | `(arrayBuffer)` → hex string | SHA-256 digest |
 | `escapeHtml` | `(text)` | Escape HTML special chars (cached div) |
+| `flattenExif` | `(exifData)` | Flatten ExifReader's expanded-mode output to dot-path keys |
+| `falseColorLUT` | `(intensity 0–255)` → `[r,g,b]` | Blue→green→yellow→red heatmap lookup |
+| `debounce` | `(fn, ms)` | Debounced function wrapper |
 
 ### Web Workers
 
@@ -213,7 +230,7 @@ Results arrive as `{ type: 'result', matches: […] }`.
 
 ### Canvas heatmaps
 
-ELA and clone analyses store data URLs for report embedding:
+ELA and noise analyses store data URLs / results for potential reuse:
 
 ```js
 results.ela.canvas = canvas.toDataURL();
@@ -225,7 +242,7 @@ results.ela.canvas = canvas.toDataURL();
 
 ### Metadata (metadata.js)
 
-- Extracts EXIF, IPTC, XMP using ExifReader CDN
+- Extracts EXIF, IPTC, XMP using vendored ExifReader
 - Computes SHA-256 via Web Crypto
 - Displays forensically relevant fields by default; "Show all fields" toggle for extended view
 - Flags:
@@ -241,8 +258,6 @@ results.ela.canvas = canvas.toDataURL();
 - Amplification chips: 5×, 10×, 15× (default), 20×
 - Display modes: ELA only, side-by-side with original, overlay at 70%
 - Non-JPEG warning shown; ELA still runs for reference
-- `currentELA` only stores the difference ImageData — original is drawn from `img.bitmap`
-  on demand to avoid holding a second full-resolution copy in memory
 
 ### Clone Detection (clone.js + clone.worker.js)
 
@@ -250,7 +265,6 @@ results.ela.canvas = canvas.toDataURL();
 - Algorithm: Y-channel greyscale → overlapping 16×16 blocks → row/column feature
   vectors → lexicographic sort → K-nearest-neighbour L2 distance comparison
 - Variance filter (`MIN_BLOCK_VARIANCE = 80`) skips smooth/uniform regions (sky, walls)
-  that would otherwise generate noise
 - Sensitivity settings:
 
   | Setting | Stride | Threshold | K |
@@ -260,9 +274,7 @@ results.ela.canvas = canvas.toDataURL();
   | High | 4px | 0.05 | 4 |
 
 - Capped at 60 matches to avoid visual noise
-- Size warning if > 2MP; option to analyse at 50% scale (single canvas draw, no
-  intermediate bitmap)
-- Results: colour-coded rectangles with connecting lines on annotated canvas
+- Size warning if > 2MP; option to analyse at 50% scale
 
 ### Metadata Stripper (strip.js)
 
@@ -270,96 +282,78 @@ results.ela.canvas = canvas.toDataURL();
 - Keep date/time: re-inject DateTimeOriginal via piexifjs after strip
 - Keep copyright: strip GPS/device, preserve Artist/Copyright/IPTC fields
 - JPEG quality slider: 70–100 (default 92)
-- Shows before/after field counts
 
 ### Noise Residual Analyzer (noise.js)
 
 - Detects compression artifacts and noise patterns via median filter
-- Algorithm: 3×3 median filter on greyscale image, per-pixel residual = |pixel − median|
-- Amplification chips: 1× (default), 2×, 3×, 5× to adjust visibility of faint noise
-- False-colour heatmap: blue (low residuals) → green → yellow → red (high residuals)
-- Heatmap overlaid at 50% opacity on original image
-- Auto-runs on image load; changes to amplification re-run immediately
-- Stores result in `results.noise` for report
+- 3×3 median filter on greyscale image, per-pixel residual = |pixel − median|
+- Amplification chips: 1× (default), 2×, 3×, 5×
+- False-colour heatmap overlaid at 50% opacity on original image
 
 ### Shadow & Light Vector Plotter (shadow.js)
 
 - Interactive canvas tool for drawing and measuring light vectors
 - Draw vectors by clicking and dragging on the image canvas
 - Each vector displays: angle (degrees), distance (pixels)
-- Undo last vector or clear all vectors
+- `getVectors()` exposes the current vectors array read-only, for `sunsolve.js` to consume
 - Export annotated canvas as PNG
-- Stores vectors array with startX, startY, endX, endY, angle, distance
 
-### Redaction Reversibility Checker (redactor.js)
+### Sun Solver (sunsolve.js)
 
-- Detects blur, pixelation, and swirl artifacts that indicate redacted regions
-- Three detection modes: blur, pixelation, swirl
-- Algorithm: analyzes 16×16 blocks with 8px stride overlap for coverage
-- Blur detection: low variance = blur (smooth gradients indicate artificial blurring)
-- Pixelation detection: reduced unique colors (fewer distinct colors = pixelated)
-- Swirl detection: unusual gradient patterns from rotational artifacts
-- Confidence scoring: 0–1 scale, blocks with score > 0.6 marked as suspicious
-- Clustering: nearby blocks grouped into regions with bounding boxes
-- False-colour heatmap: blue (low confidence) → green → yellow → red (high confidence)
-- Stores result in `results.redactor` for report
+- Computes solar azimuth/altitude for a date/time/location entirely client-side (low-precision
+  solar position formulas — no API call, no CDN dependency)
+- Date/time, UTC offset, GPS, and camera heading auto-fill from EXIF (`DateTimeOriginal`,
+  `OffsetTimeOriginal`, `gps.Latitude`/`Longitude`, `GPSImgDirection`) when present; all fields
+  editable to test candidate locations/times
+- Flags sun-below-horizon (altitude ≤ 0°) as a hard inconsistency — no direct shadow possible
+- Optional consistency check: pick a vector from the Shadows tab (via `getVectors()` in
+  `shadow.js`) + enter camera compass heading → derives a compass bearing for the shadow and
+  compares it to the sun's predicted shadow bearing (azimuth + 180°)
+- The in-frame-angle → compass-bearing conversion assumes the camera points at the entered
+  heading toward top-centre of frame — an approximation that degrades at frame edges, with
+  wide/fisheye lenses, or a tilted camera. Delta thresholds: ≤15° consistent, 15–30° borderline,
+  >30° inconsistent
+- Does not do landscape/building/skyline matching — only sun-vs-shadow consistency
 
-### Pivot / Reverse Image Search (pivot.js)
+### AI Watermarks & Provenance (watermark.js)
 
-- Generates one-click search links to reverse image search engines
-- Supported services: Google Lens, TinEye, Yandex, Baidu
-- Converts image to blob or data URL locally (no upload)
-- Each search button opens the service in a new tab with the image
-- Non-JPEG formats are converted to JPEG via canvas (quality 92%)
-- Module state: none (pure utility)
+- Checks C2PA/Content Credentials presence, IPTC `DigitalSourceType`, and known AI generator
+  fingerprints in metadata — all local, presence-only (no cryptographic signature verification)
+- "Verify Elsewhere ↗" tab links out to each provider's own detector (SynthID, Content
+  Authenticity Initiative, Adobe, OpenAI, Meta, TikTok) for signals that can't be checked locally
 
-### Report (report.js)
+### Reverse Image Search (revsearch.js)
 
-- Compiles findings from all completed analyses
-- Sections: File integrity, Forensic flags, Metadata fields, ELA image, Clone map
-- Print button wired once in `initReport` (not on every tool completion)
-- Opens a new window with light-mode print CSS for clean PDF output
-- Includes disclaimer and analysis context
+- Opens Google Lens, TinEye, Yandex, and Baidu in a new tab; user uploads the image manually
+- **The only tool in this toolset that sends image data externally** — clearly flagged in its
+  panel copy and explainer
 
 ---
 
 ## Licence
 
-Copyright © 2026 Patrick Dell. Free for personal, educational, and non-commercial use.
-This tool is intended to assist forensic analysis, not replace it. Findings should always
-be reviewed by a qualified professional.
+Free for personal, educational, and non-commercial use. This tool is intended to assist
+forensic analysis, not replace it. Findings should always be reviewed by the journalist and
+editor responsible for the story — see the Home panel's disclaimer.
 
 ---
 
 ## Verification checklist
 
-1. Drop a JPEG → loader bar shows filename + dimensions + file size, all tabs become active
-2. Metadata tab: fields table, SHA-256 shown, relevant flags appear
-3. ELA tab: heatmap renders, changing quality/amplification updates immediately
-4. ELA tab: drop a PNG → non-JPEG warning appears, ELA still runs
-5. Clone tab: click Analyse → progress bar runs, result shows on completion
-6. Clone tab: large image (>2MP) → size warning appears
-7. Clone tab: load 3 images in sequence → clicking Analyse only fires once per click
+1. Load → Home panel shows by default; loading an image switches to Metadata automatically
+2. Drop a JPEG → loader bar shows filename + dimensions + file size, all tabs become active
+3. Metadata tab: fields table, SHA-256 shown, relevant flags appear
+4. ELA tab: heatmap renders, changing quality/amplification updates immediately
+5. ELA tab: drop a PNG → non-JPEG warning appears, ELA still runs
+6. Clone tab: click Analyse → progress bar runs, result shows on completion
+7. Clone tab: large image (>2MP) → size warning appears
 8. Noise tab: load image → heatmap renders automatically with amplification chips visible
-9. Noise tab: change amplification chip → heatmap updates immediately (blue → red gradient)
-10. Noise tab: textured regions (fabric, foliage) show higher noise residuals (more red)
-11. Shadow tab: load image → canvas shows with controls
-12. Shadow tab: click and drag on canvas → vector drawn with arrowhead
-13. Shadow tab: click vector → vector selected (highlighted), updates list
-14. Shadow tab: click Delete → vector removed; click Clear All → all vectors cleared
-15. Shadow tab: click Export → downloads PNG with vectors overlaid
-16. Redaction tab: load image → canvas shows with Blur/Pixelation/Swirl chips
-17. Redaction tab: select Blur → analyzes image, heatmap appears with detected regions
-18. Redaction tab: change mode → analysis re-runs with new detection method
-19. Redaction tab: results show detected region count + list with confidence scores
-20. Pivot tab: load image → 4 search buttons appear (Google Lens, TinEye, Yandex, Baidu)
-21. Pivot tab: click any button → opens in new tab with image data
-22. Strip tab: strip all → download JPEG, metadata reduced to zero
-23. Strip tab: keep date → downloaded file has DateTimeOriginal, no GPS
-24. Report tab: all analyses complete → report shows all findings sections
-25. Report tab: report includes redaction detection results if available
-26. Report tab: click Print → new window opens, PDF preview renders with all heatmaps
-27. Wizard: click 🧭 → overlay appears, steps advance, explanations open by default
-28. Wizard: Exit wizard → tabs visible, results still shown
-29. Resize to 480px → hamburger menu appears, nav drawer works, all tools visible
-30. localStorage persistence: refresh → same tab active, explanation toggles same state
+9. Shadow tab: click and drag on canvas → vector drawn with arrowhead; Undo/Clear/Export work
+10. Sun Solver tab: load image with EXIF GPS/date → fields auto-fill; azimuth/altitude/shadow bearing shown
+11. Sun Solver tab: set date/time/location where sun is below horizon → daylight warning appears
+12. Sun Solver tab: draw a shadow vector in Shadows tab, select it here, enter camera heading → derived bearing, delta, and consistency badge appear
+13. AI Watermarks tab: results render; Verify Elsewhere tab lists provider links
+14. Reverse Image Search tab: load image → 4 search buttons appear, each opens in a new tab
+15. Strip tab: strip all → download JPEG, metadata reduced to zero; keep date/copyright options work
+16. Resize to 480px → hamburger menu appears, nav drawer works, all tools visible
+17. localStorage persistence: refresh → same tab active, explanation toggles same state

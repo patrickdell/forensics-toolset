@@ -8,7 +8,9 @@ import { initClone }    from './clone.js';
 import { initStrip }    from './strip.js';
 import { initNoise }    from './noise.js';
 import { initShadow }     from './shadow.js';
+import { initSunSolve }   from './sunsolve.js';
 import { initWatermark }  from './watermark.js';
+import { initRevSearch }  from './revsearch.js';
 import { setupDropzone } from './utils.js';
 
 // ── Shared image state ────────────────────────────────────────────────────────
@@ -41,17 +43,24 @@ export function getExifData() {
 
 // ── Panel routing ─────────────────────────────────────────────────────────────
 const panels = {
+  home:     'panel-home',
   meta:     'panel-meta',
   ela:      'panel-ela',
   clone:    'panel-clone',
   strip:    'panel-strip',
   noise:    'panel-noise',
   shadow:      'panel-shadow',
+  sunsolve:    'panel-sunsolve',
   watermark:   'panel-watermark',
-  synthid:     'panel-synthid',
+  revsearch:   'panel-revsearch',
+  verify:      'panel-verify',
   weather:     'panel-weather',
   suncalc:     'panel-suncalc',
 };
+
+// Link-out tabs with nothing to do with the loaded image — the persistent
+// dropzone/loader bar is noise here.
+const NO_LOADER_TABS = new Set(['verify']);
 
 function setActivePanel(tabName) {
   if (!panels[tabName]) return;
@@ -64,18 +73,33 @@ function setActivePanel(tabName) {
     btn.classList.toggle('active', isActive);
     if (btn.hasAttribute('aria-selected')) btn.setAttribute('aria-selected', String(isActive));
   });
+  document.getElementById('fts-loader').style.display = NO_LOADER_TABS.has(tabName) ? 'none' : '';
   history.replaceState(null, '', '#' + tabName);
   localStorage.setItem('fts_tab', tabName);
   // Close drawer after it's initialized (see below)
   if (typeof closeDrawer === 'function') closeDrawer();
 }
 
-// Restore tab from hash or localStorage
+// Honour hash-based permalinks; otherwise always start at home (no image state to restore)
 const hash = location.hash.replace('#', '');
-const savedTab = (hash && panels[hash]) ? hash : (localStorage.getItem('fts_tab') || 'meta');
+const savedTab = (hash && panels[hash] && hash !== 'home') ? hash : 'home';
 
 document.querySelectorAll('.tab-btn[data-tab], .nav-drawer-item[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => setActivePanel(btn.dataset.tab));
+});
+
+// Home panel tab-links (5-minute process step links)
+document.querySelectorAll('[data-tab-link]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    setActivePanel(link.dataset.tabLink);
+  });
+});
+
+// Title link → home
+document.getElementById('home-link').addEventListener('click', e => {
+  e.preventDefault();
+  setActivePanel('home');
 });
 
 // Permalink links — copy full URL to clipboard on click
@@ -114,6 +138,11 @@ async function loadImage(file) {
   document.getElementById('fts-loaded-name').textContent  = img.name;
   document.getElementById('fts-loaded-dims').textContent  =
     `${img.bitmap.width} × ${img.bitmap.height}px · ${(img.file.size / 1024).toFixed(0)} KB`;
+
+  // Switch away from home panel on first image load
+  if (location.hash === '#home' || location.hash === '' || !location.hash) {
+    setActivePanel('meta');
+  }
 
   document.dispatchEvent(new CustomEvent('fts:loaded', { detail: img }));
 }
@@ -194,7 +223,8 @@ document.querySelectorAll('[data-about]').forEach(btn => {
   btn.addEventListener('click', openAbout);
 });
 
-// ── Wizard mode ───────────────────────────────────────────────────────────────
+// ── Wizard mode — commented out pending rework ────────────────────────────────
+/*
 const wizardOverlay  = document.getElementById('wizard-overlay');
 const wizardStepLabel = document.getElementById('wizard-step-label');
 const wizardStepTitle = document.getElementById('wizard-step-title');
@@ -213,16 +243,13 @@ function updateWizardUI() {
   wizardStepLabel.textContent = `Step ${wizardStep + 1} of ${wizardSteps.length}`;
   wizardStepTitle.textContent = step.title;
 
-  // Update dots
   document.querySelectorAll('.wizard-dot').forEach((dot, i) => {
     dot.classList.toggle('active', i === wizardStep);
     dot.classList.toggle('done', i < wizardStep);
   });
 
-  // Show correct panel
   setActivePanel(step.key);
 
-  // Open explanations in wizard mode (they appear at the bottom via CSS order)
   const panel = document.getElementById(panels[step.key]);
   if (panel) {
     panel.querySelectorAll('.tool-explain').forEach(el => {
@@ -230,7 +257,6 @@ function updateWizardUI() {
     });
   }
 
-  // Auto-run analyses that require a button click
   if (step.key === 'clone') {
     setTimeout(() => {
       const btn = document.getElementById('clone-analyse-btn');
@@ -245,10 +271,7 @@ function updateWizardUI() {
 }
 
 function openWizard() {
-  if (!img.file) {
-    alert('Please load an image first.');
-    return;
-  }
+  if (!img.file) { alert('Please load an image first.'); return; }
   wizardStep = 0;
   wizardOverlay.style.display = 'block';
   document.body.classList.add('wizard-mode');
@@ -266,10 +289,7 @@ document.getElementById('wizard-exit').addEventListener('click', closeWizard);
 document.getElementById('nav-wizard-btn')?.addEventListener('click', openWizard);
 
 function advanceWizard() {
-  if (wizardStep < wizardSteps.length - 1) {
-    wizardStep++;
-    updateWizardUI();
-  }
+  if (wizardStep < wizardSteps.length - 1) { wizardStep++; updateWizardUI(); }
 }
 
 document.getElementById('wizard-next').addEventListener('click', () => {
@@ -278,6 +298,7 @@ document.getElementById('wizard-next').addEventListener('click', () => {
 });
 
 document.getElementById('wizard-skip').addEventListener('click', advanceWizard);
+*/
 
 // ── Global keyboard shortcuts ─────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
@@ -295,4 +316,6 @@ initClone();
 initStrip();
 initNoise();
 initShadow();
+initSunSolve();
 initWatermark();
+initRevSearch();

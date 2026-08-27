@@ -12,33 +12,31 @@
     @font-face { font-family:'Pratt'; src:url('https://www.theglobeandmail.com/files/dev/www/cache-long/fonts/Pratt-Bold.woff2?v=3') format('woff2'); font-weight:700; font-style:normal; font-display:swap; }
   </style>
   <link rel="stylesheet" href="style.css">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/exifreader@4.41.0/dist/exif-reader.min.js" as="script" crossorigin="anonymous">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js" as="script" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/exifreader@4.41.0/dist/exif-reader.min.js"
-          integrity="sha384-6NgcfBPwbkSudvFU4QYzO+Kcd0LxFI9upAeFGbnt2Y767o8fbf6LJ2u/wXnZOeAz"
-          crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js"
-          integrity="sha384-yk/k1j9hKtYh4LJRX0d6o3pO9c8h4lp2IMnWdamQhThRA2Z9B0YNDeGKyDmPXnnJ"
-          crossorigin="anonymous"></script>
+  <script src="vendor/exif-reader.min.js"></script>
+  <script src="vendor/piexif.js"></script>
 </head>
 <body>
 
 <!-- Header -->
 <header class="app-header">
+  <!-- Guided Analysis button hidden pending rework
   <button class="wizard-launch-btn" id="wizard-btn">
     🧭 Guided Analysis
     <span class="wizard-optional-tag">optional</span>
   </button>
-  <h1 class="app-title">Forensics Toolset</h1>
+  -->
+  <h1 class="app-title"><a href="#home" id="home-link">Forensics Toolset</a></h1>
   <nav class="tabs" id="main-tabs" role="tablist">
     <button class="tab-btn active" data-tab="meta" role="tab" aria-selected="true">Metadata</button>
     <button class="tab-btn" data-tab="ela" role="tab" aria-selected="false">ELA</button>
     <button class="tab-btn" data-tab="clone" role="tab" aria-selected="false">Clone Detection</button>
     <button class="tab-btn" data-tab="noise" role="tab" aria-selected="false">Noise</button>
     <button class="tab-btn" data-tab="shadow" role="tab" aria-selected="false">Shadows</button>
+    <button class="tab-btn" data-tab="sunsolve" role="tab" aria-selected="false">Sun Solver</button>
     <button class="tab-btn" data-tab="watermark" role="tab" aria-selected="false">AI Watermarks</button>
+    <button class="tab-btn" data-tab="revsearch" role="tab" aria-selected="false">Reverse Image Search</button>
     <button class="tab-btn" data-tab="strip" role="tab" aria-selected="false">Strip</button>
-    <button class="tab-btn" data-tab="synthid" role="tab" aria-selected="false">SynthID ↗</button>
+    <button class="tab-btn" data-tab="verify" role="tab" aria-selected="false">Verify Elsewhere ↗</button>
     <button class="tab-btn" data-tab="weather" role="tab" aria-selected="false">Weather History ↗</button>
     <button class="tab-btn" data-tab="suncalc" role="tab" aria-selected="false">SunCalc ↗</button>
   </nav>
@@ -60,19 +58,19 @@
   <button class="nav-drawer-item" data-tab="clone">Clone Detection</button>
   <button class="nav-drawer-item" data-tab="noise">Noise Analyzer</button>
   <button class="nav-drawer-item" data-tab="shadow">Shadow Plotter</button>
+  <button class="nav-drawer-item" data-tab="sunsolve">Sun Solver</button>
   <button class="nav-drawer-item" data-tab="watermark">AI Watermarks</button>
+  <button class="nav-drawer-item" data-tab="revsearch">Reverse Image Search</button>
   <button class="nav-drawer-item" data-tab="strip">Metadata Stripper</button>
-  <button class="nav-drawer-item" data-tab="synthid">SynthID ↗</button>
+  <button class="nav-drawer-item" data-tab="verify">Verify Elsewhere ↗</button>
   <button class="nav-drawer-item" data-tab="weather">Weather History ↗</button>
   <button class="nav-drawer-item" data-tab="suncalc">SunCalc ↗</button>
-<button class="nav-drawer-item nav-drawer-wizard" id="nav-wizard-btn">🧭 Guided Analysis</button>
+<!-- <button class="nav-drawer-item nav-drawer-wizard" id="nav-wizard-btn">🧭 Guided Analysis</button> -->
   <div class="nav-drawer-about">
     <strong>Forensics Toolset</strong>
     All processing happens in your browser — nothing is uploaded.
     <div class="nav-drawer-links">
-      <a href="https://visuals-toolset.pages.dev" target="_blank" rel="noopener noreferrer">Visuals Toolset</a>
-      <a href="https://github.com/patrickdell/forensics-toolset" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://patrickdell.ca" target="_blank" rel="noopener noreferrer">patrickdell.ca</a>
+      <a href="mailto:newsroomai@globeandmail.com">Send feedback</a>
     </div>
   </div>
 </nav>
@@ -97,7 +95,7 @@
   </div>
 </div>
 
-<!-- Wizard Overlay -->
+<!-- Wizard Overlay — hidden pending rework
 <div id="wizard-overlay" class="wizard-overlay" style="display:none">
   <div class="wizard-bar">
     <div class="wizard-step-info">
@@ -118,13 +116,83 @@
     </div>
   </div>
 </div>
+-->
 
 <!-- Main Panels -->
 <main class="panels-container" id="panels-container">
 
+  <!-- Home -->
+  <section id="panel-home" class="panel visible">
+    <div class="home-intro">
+      <h2 class="home-title">Forensics Toolset</h2>
+      <p class="home-lead"><strong>Forensics Toolset</strong> is a visual verification resource for Globe and Mail editorial staff. Use it when evaluating images from external sources — wire services, freelancers, social media, or reader tips — before publication.</p>
+      <p class="home-lead">Every analysis runs entirely within your browser. No image, file, or metadata is uploaded to any external server, keeping sensitive materials confidential in line with the Globe's AI and data policies.</p>
+      <p class="home-lead">The tools here can surface indicators worth investigating: metadata anomalies, compression artifacts, signs of manipulation, or AI generation signatures. This website exists to support our work. But remember: no automated tool can substitute for editorial judgement and verification through human sources.</p>
+    </div>
+
+    <div class="home-grid">
+
+      <div class="home-card">
+        <div class="home-card-eyebrow">Quick reference</div>
+        <h3 class="home-card-title">The 30-second gut check</h3>
+        <p class="home-card-intro">With any visual of uncertain provenance, pause and ask: Does it look too good to be true? Does it trigger an emotional response?</p>
+        <ol class="home-checklist">
+          <li><span class="home-step-label">Perfection</span><div>Is the image too polished for the situation it claims to show? (Magazine lighting, smooth skin)</div></li>
+          <li><span class="home-step-label">Context</span><div>Does the image and caption match what you know about the event or location? The time of day?</div></li>
+          <li><span class="home-step-label">Witnesses</span><div>Would anyone else have seen this? If so, where are the other images, or social posts?</div></li>
+          <li><span class="home-step-label">Geometry</span><div>Does anything look physically weird? Is there mismatched light or perspective, impossible angles?</div></li>
+          <li><span class="home-step-label">Text</span><div>Is any visible text readable, spelled correctly, and does it match the context of the frame?</div></li>
+        </ol>
+      </div>
+
+      <div class="home-card">
+        <div class="home-card-eyebrow">Deeper investigation</div>
+        <h3 class="home-card-title">The 5-minute process</h3>
+        <p class="home-card-intro">If the gut check raises concerns, a deeper dive is in order.</p>
+        <ol class="home-steps">
+          <li>
+            <span class="home-step-label">Step 1</span>
+            <div>
+              <strong>Try a reverse image search.</strong> Has this image appeared before? If so, in what context?
+              <a href="#revsearch" class="home-tool-link" data-tab-link="revsearch">→ Reverse Image Search tab</a>
+            </div>
+          </li>
+          <li>
+            <span class="home-step-label">Step 2</span>
+            <div>
+              <strong>Check the source.</strong> Who posted it first? Does the account seem reputable? Are they a real human being?
+            </div>
+          </li>
+          <li>
+            <span class="home-step-label">Step 3</span>
+            <div>
+              <strong>Check the metadata.</strong> If any exists, does it match what the photo seems to show? Does it reference editing timestamps, AI tools, or other software? Do the date, time, and location make sense?
+              <a href="#meta" class="home-tool-link" data-tab-link="meta">→ Metadata tab</a>
+            </div>
+          </li>
+          <li>
+            <span class="home-step-label">Step 4</span>
+            <div>
+              <strong>Survey the location.</strong> Does the image match other sources? Use wires and Google Images to cross-reference. Draw lines along rows of windows or buildings — does the perspective, lighting, and shadows make sense?
+              <a href="#shadow" class="home-tool-link" data-tab-link="shadow">→ Shadow Plotter tab</a>
+            </div>
+          </li>
+          <li>
+            <span class="home-step-label">Step 5</span>
+            <div>
+              <strong>Zoom into the details.</strong> Look for: too-perfect skin, hair, and teeth. Do clothes and jewellery obey the laws of physics? In crowd images, are people reacting appropriately to their surroundings?
+              <a href="#ela" class="home-tool-link" data-tab-link="ela">→ ELA tab</a>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+    </div>
+  </section>
+
   <!-- Metadata -->
   <section id="panel-meta" class="panel visible">
-    <h2 class="panel-title">Metadata &amp; Forensic Flags</h2>
+    <h2 class="panel-title">Metadata &amp; forensic flags</h2>
 
     <div class="tool-explain-wrap">
       <button class="tool-explain-toggle" data-target="meta-explain">ⓘ About this analysis</button>
@@ -158,7 +226,7 @@
 
   <!-- ELA -->
   <section id="panel-ela" class="panel">
-    <h2 class="panel-title">Error Level Analysis</h2>
+    <h2 class="panel-title">Error level analysis</h2>
 
     <div class="tool-explain-wrap">
       <button class="tool-explain-toggle" data-target="ela-explain">ⓘ About ELA</button>
@@ -214,7 +282,7 @@
 
   <!-- Clone Detection -->
   <section id="panel-clone" class="panel">
-    <h2 class="panel-title">Clone Detection</h2>
+    <h2 class="panel-title">Clone detection</h2>
 
     <div class="tool-explain-wrap">
       <button class="tool-explain-toggle" data-target="clone-explain">ⓘ About clone detection</button>
@@ -271,9 +339,37 @@
     </div>
   </section>
 
+  <!-- Reverse Image Search -->
+  <section id="panel-revsearch" class="panel">
+    <h2 class="panel-title">Reverse image search</h2>
+
+    <div class="tool-explain-wrap">
+      <button class="tool-explain-toggle" data-target="revsearch-explain">ⓘ About this tool</button>
+      <div id="revsearch-explain" class="tool-explain" style="display:none">
+        <p>Reverse image search checks whether this image has appeared elsewhere on the web, and in what context. It is often the fastest way to determine whether an image is misrepresented — showing a photo from a different event, location, or date than claimed.</p>
+        <p><strong>What to look for:</strong> Earlier appearances of the same image; original source or photographer credit; different captions or contexts in prior uses; signs the image has been cropped or flipped to evade detection.</p>
+        <p><strong>Privacy notice:</strong> Unlike the other tools in this toolset, reverse image search <strong>sends your image to an external server</strong>. Each service will prompt for confirmation before uploading. Do not use with unpublished or confidential images.</p>
+      </div>
+    </div>
+
+    <div id="revsearch-controls" style="display:none">
+      <p class="revsearch-notice">Each button opens the search service in a new tab. You will need to upload your image manually once the service loads.</p>
+      <div class="revsearch-buttons">
+        <button class="export-btn" id="revsearch-google-btn">Google Lens</button>
+        <button class="export-btn" id="revsearch-tineye-btn">TinEye</button>
+        <button class="export-btn" id="revsearch-yandex-btn">Yandex Images</button>
+        <button class="export-btn" id="revsearch-baidu-btn">Baidu Image Search</button>
+      </div>
+    </div>
+
+    <div id="revsearch-status" class="fts-notice">
+      <strong>No image loaded.</strong> Drop or browse an image above to begin.
+    </div>
+  </section>
+
   <!-- Metadata Stripper -->
   <section id="panel-strip" class="panel">
-    <h2 class="panel-title">Metadata Stripper</h2>
+    <h2 class="panel-title">Metadata stripper</h2>
 
     <div class="tool-explain-wrap">
       <button class="tool-explain-toggle" data-target="strip-explain">ⓘ About metadata stripping</button>
@@ -332,7 +428,7 @@
 
   <!-- Noise Residual Analyzer -->
   <section id="panel-noise" class="panel">
-    <h2 class="panel-title">Noise Residual Analyzer</h2>
+    <h2 class="panel-title">Noise residual analyzer</h2>
 
     <div class="tool-explain-wrap">
       <button class="tool-explain-toggle" data-target="noise-explain">ⓘ About noise analysis</button>
@@ -377,7 +473,7 @@
 
   <!-- Shadow & Light Vector Plotter -->
   <section id="panel-shadow" class="panel">
-    <h2 class="panel-title">Shadow & Light Vector Plotter</h2>
+    <h2 class="panel-title">Shadow & light vector plotter</h2>
 
     <div class="tool-explain-wrap">
       <button class="tool-explain-toggle" data-target="shadow-explain">ⓘ About shadow analysis</button>
@@ -438,10 +534,90 @@
   </section>
 
 
-  <!-- Shadow Finder panel removed -->
+  <!-- Sun Solver -->
+  <section id="panel-sunsolve" class="panel">
+    <h2 class="panel-title">Sun solver</h2>
+
+    <div class="tool-explain-wrap">
+      <button class="tool-explain-toggle" data-target="sunsolve-explain">ⓘ About the sun solver</button>
+      <a class="tool-link" data-permalink="sunsolve">Link to this tool</a>
+      <div id="sunsolve-explain" class="tool-explain" style="display:none">
+        <p>Computes the sun's compass bearing (azimuth) and height above the horizon (altitude) for a given date, time, and location — entirely in your browser, using the same low-precision solar position formulas as public sun-position calculators. No image data or location is sent anywhere.</p>
+        <p><strong>How to use:</strong> Date, time, UTC offset, and GPS coordinates auto-fill from the image's EXIF data when present — all fields are editable so you can test alternative claimed locations or times. To check consistency against a shadow, first draw a vector on the <strong>Shadows</strong> tab tracing the shadow's direction, then select it here and enter the camera's compass heading (auto-filled from EXIF <code>GPSImgDirection</code> when the device recorded one).</p>
+        <p><strong>What to look for:</strong> If the sun is below the horizon (altitude ≤ 0°) at the claimed date/time/location, no direct shadow could exist — a strong red flag. If a shadow vector and camera heading are supplied, a large delta between the sun's predicted shadow bearing and the shadow's derived bearing suggests the claimed location, time, or camera direction is inconsistent with the image.</p>
+        <p><strong>False positives and limitations:</strong> Converting an in-frame shadow angle to a true compass bearing assumes the camera points at the entered heading toward the top-centre of the frame with a roughly normal lens — this is an approximation. It degrades for shadows near the frame's edges, wide-angle or fisheye lenses, tilted cameras, and sloped ground. Treat deltas under ~15° as consistent, 15–30° as inconsistent-but-within-approximation-error, and only larger deltas as a meaningful discrepancy. This tool narrows down consistency — it cannot independently prove a location on its own; cross-reference with the Weather History and SunCalc tabs and other sources.</p>
+        <p><strong>Further reading:</strong> <a href="https://www.suncalc.org/" target="_blank" rel="noopener noreferrer">SunCalc.org</a> <em>(third-party — cross-check candidate locations visually)</em> · <a href="https://bellingcat.gitbook.io/toolkit" target="_blank" rel="noopener noreferrer">Bellingcat's Online Investigation Toolkit</a> <em>(third-party)</em></p>
+      </div>
+    </div>
+
+    <div id="sunsolve-controls" style="display:none">
+      <p id="sunsolve-exif-note" class="result-caption" style="margin-bottom:1rem"></p>
+
+      <div class="controls-row" style="flex-wrap:wrap; align-items:flex-end; gap:0.75rem 1.5rem">
+        <div class="control-group">
+          <label class="control-label" for="sunsolve-date">Date</label>
+          <input type="date" id="sunsolve-date" />
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="sunsolve-time">Local time</label>
+          <input type="time" id="sunsolve-time" />
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="sunsolve-offset">UTC offset (hours)</label>
+          <input type="number" id="sunsolve-offset" step="0.25" style="width:6rem" placeholder="e.g. -4" />
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="sunsolve-lat">Latitude</label>
+          <input type="number" id="sunsolve-lat" step="any" style="width:9rem" placeholder="e.g. 43.6532" />
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="sunsolve-lon">Longitude</label>
+          <input type="number" id="sunsolve-lon" step="any" style="width:9rem" placeholder="e.g. -79.3832" />
+        </div>
+        <div class="control-group">
+          <button class="export-btn" id="sunsolve-calc-btn">Calculate</button>
+          <button class="export-btn-secondary" id="sunsolve-refresh-btn">↻ Re-fill from EXIF</button>
+        </div>
+      </div>
+
+      <div id="sunsolve-result" class="strip-summary" style="display:none; margin-top:1.25rem">
+        <table class="meta-table">
+          <tr><td class="meta-key">Sun azimuth (compass bearing)</td><td class="meta-val" id="sunsolve-azimuth">—</td></tr>
+          <tr><td class="meta-key">Sun altitude (above horizon)</td><td class="meta-val" id="sunsolve-altitude">—</td></tr>
+          <tr><td class="meta-key">Predicted shadow bearing</td><td class="meta-val" id="sunsolve-shadow-bearing">—</td></tr>
+        </table>
+        <p id="sunsolve-daylight-note" class="fts-warn" style="margin-top:0.75rem"></p>
+      </div>
+
+      <h3 class="section-label" style="margin-top:1.75rem">Check against a drawn shadow (optional)</h3>
+      <div class="controls-row" style="flex-wrap:wrap; align-items:flex-end; gap:0.75rem 1.5rem">
+        <div class="control-group">
+          <label class="control-label" for="sunsolve-vector-select">Shadow vector (from Shadows tab)</label>
+          <select id="sunsolve-vector-select"><option value="">— none selected —</option></select>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="sunsolve-heading-input">Camera compass heading (°)</label>
+          <input type="number" id="sunsolve-heading-input" step="any" min="0" max="360" style="width:9rem" placeholder="0–360, from N" />
+        </div>
+      </div>
+
+      <div id="sunsolve-consistency" style="display:none; margin-top:1rem">
+        <table class="meta-table">
+          <tr><td class="meta-key">Derived shadow bearing (from vector + heading)</td><td class="meta-val" id="sunsolve-derived-bearing">—</td></tr>
+          <tr><td class="meta-key">Delta vs. predicted shadow bearing</td><td class="meta-val" id="sunsolve-delta">—</td></tr>
+        </table>
+        <div id="sunsolve-consistency-badge" class="flag-badge" style="margin-top:0.75rem"></div>
+      </div>
+    </div>
+
+    <div id="sunsolve-status" class="fts-notice" style="display:none">
+      <strong>No image loaded.</strong> Drop or browse an image above to begin.
+    </div>
+  </section>
+
   <!-- AI Watermarks & Provenance -->
   <section id="panel-watermark" class="panel">
-    <h2 class="panel-title">AI Watermarks &amp; Provenance</h2>
+    <h2 class="panel-title">AI watermarks &amp; provenance</h2>
 
     <div class="tool-explain-wrap">
       <button class="tool-explain-toggle" data-target="watermark-explain">ⓘ About this analysis</button>
@@ -452,7 +628,7 @@
         <p><strong>IPTC Digital Source Type:</strong> The <a href="https://iptc.org/std/photometadata/documentation/userguide/" target="_blank" rel="noopener noreferrer">IPTC Photo Metadata Standard</a> includes a <code>DigitalSourceType</code> field that declares whether an image is an original photo, AI-generated, or a synthetic composite. Adobe tools write this field automatically for AI-generated content. Like all metadata, it can be edited or removed.</p>
         <p><strong>AI generator fingerprints:</strong> Known AI tool names and signatures in EXIF/XMP software, creator, and history fields.</p>
         <p><strong>False positives and limitations:</strong> All three checks rely on declared or embedded metadata that can be stripped, fabricated, or simply absent. A clean result does not confirm authenticity. Authentic news photographs rarely carry C2PA. Most AI-generated images in circulation have had metadata stripped before distribution.</p>
-        <p><strong>What cannot be checked locally:</strong> SynthID (Google DeepMind) and other invisible pixel-level watermarks require their proprietary detector models — they cannot be verified in a browser. See the <strong>SynthID ↗</strong> tab for more information and links to Google's resources. Their absence tells you nothing.</p>
+        <p><strong>What cannot be checked locally:</strong> SynthID (Google DeepMind) and other invisible pixel-level watermarks require their maker's proprietary detector models — they cannot be verified in a browser. See the <strong>Verify Elsewhere ↗</strong> tab for links to providers' own verification tools. Their absence tells you nothing.</p>
         <p><strong>Further reading:</strong> <a href="https://contentauthenticity.org/" target="_blank" rel="noopener noreferrer">Content Authenticity Initiative</a> · <a href="https://iptc.org/standards/photo-metadata/" target="_blank" rel="noopener noreferrer">IPTC Photo Metadata Standard</a> · <a href="https://bellingcat.gitbook.io/toolkit" target="_blank" rel="noopener noreferrer">Bellingcat toolkit</a> <em>(third-party — some tools require upload)</em></p>
       </div>
     </div>
@@ -464,40 +640,46 @@
     </div>
   </section>
 
-  <!-- SynthID link-out -->
-  <section id="panel-synthid" class="panel">
-    <h2 class="panel-title">SynthID</h2>
+  <!-- Verify Elsewhere link-out -->
+  <section id="panel-verify" class="panel">
+    <h2 class="panel-title">Verify elsewhere</h2>
 
     <div class="tool-explain-wrap">
-      <a class="tool-link" data-permalink="synthid">Link to this tool</a>
+      <a class="tool-link" data-permalink="verify">Link to this tool</a>
     </div>
 
     <p class="suncalc-intro">
-      SynthID is Google DeepMind's imperceptible AI watermarking system. It embeds an invisible signal directly into pixel values — undetectable to the human eye and robust to common transforms like cropping, resizing, and JPEG re-compression. Images generated by <strong>Gemini</strong>, <strong>Imagen 3</strong>, and other Google AI products carry SynthID by default.
-    </p>
-    <p class="suncalc-intro" style="margin-top:0.5rem">
-      Unlike C2PA or IPTC metadata, SynthID leaves no trace in file headers or metadata. Detection requires Google's proprietary neural model. There is currently <strong>no public verification API or upload tool</strong> — verification is available only to Google's partners and platform operators (e.g. publishers using Responsible GenAI Toolkit).
-    </p>
-    <p class="suncalc-intro" style="margin-top:0.5rem">
-      Google has open-sourced <strong>SynthID-Text</strong> (for text watermarking) but not the image watermark detector. The links below open Google's official SynthID pages — <strong>no image data is sent anywhere by clicking them</strong>.
+      Several AI labs and platforms run their own detectors for content made with their models — usually by checking for an invisible watermark (like Google's SynthID) or reading embedded C2PA Content Credentials. These tools only work on content generated by that provider's own models, and the detection itself happens on their servers, not in this browser.
     </p>
     <p class="suncalc-caveat">
-      ⚠️ These are third-party links to Google's website. No image data is transmitted — these are informational pages only.
+      ⚠️ These are third-party links. If a tool lets you upload a file for checking, that file is sent to the provider's servers — do not upload anything confidential or sensitive.
     </p>
 
     <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:0.25rem">
-      <a href="https://deepmind.google/technologies/synthid/" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn">
-        About SynthID ↗
+      <a href="https://verify.contentauthenticity.org/" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn" style="background:var(--card2); color:var(--ink); border:1px solid var(--line)">
+        Content Authenticity Initiative — Verify ↗
       </a>
-      <a href="https://ai.google.dev/responsible/docs/safeguards/synthid" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn" style="background:var(--card2); color:var(--ink); border:1px solid var(--line)">
-        Developer docs ↗
+      <a href="https://contentauthenticity.adobe.com/inspect" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn" style="background:var(--card2); color:var(--ink); border:1px solid var(--line)">
+        Adobe — Content Credentials Inspect ↗
+      </a>
+      <a href="https://deepmind.google/models/synthid/" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn" style="background:var(--card2); color:var(--ink); border:1px solid var(--line)">
+        Google DeepMind — SynthID ↗
+      </a>
+      <a href="https://openai.com/research/verify/" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn" style="background:var(--card2); color:var(--ink); border:1px solid var(--line)">
+        OpenAI — Verify ↗
+      </a>
+      <a href="https://meta.ai/identification" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn" style="background:var(--card2); color:var(--ink); border:1px solid var(--line)">
+        Meta — AI Content Identification ↗
+      </a>
+      <a href="https://ai-generated-detect.tiktokv-row.com/" target="_blank" rel="noopener noreferrer" class="suncalc-open-btn" style="background:var(--card2); color:var(--ink); border:1px solid var(--line)">
+        TikTok — AI-Generated Content Detector ↗
       </a>
     </div>
   </section>
 
   <!-- Weather History link-out -->
   <section id="panel-weather" class="panel">
-    <h2 class="panel-title">Weather History</h2>
+    <h2 class="panel-title">Weather history</h2>
 
     <div class="tool-explain-wrap">
       <a class="tool-link" data-permalink="weather">Link to this tool</a>
@@ -545,11 +727,8 @@
 <footer class="site-footer">
   <span class="footer-privacy">All processing happens in your browser — nothing is uploaded</span>
   <div class="footer-links">
-    <a href="https://visuals-toolset.pages.dev" target="_blank" rel="noopener noreferrer">Visuals Toolset</a>
-    <span class="footer-sep">·</span>
-    <a href="https://github.com/patrickdell/forensics-toolset" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <span class="footer-sep">·</span>
-    <a href="https://patrickdell.ca" target="_blank" rel="noopener noreferrer">patrickdell.ca</a>
+    <span>Have a suggestion to improve or add to this page?</span>
+    <a href="mailto:newsroomai@globeandmail.com">Send feedback</a>
   </div>
 </footer>
 
@@ -567,11 +746,9 @@
       <p>Copyright &copy; 2026 Patrick Dell. Free for personal, educational, and non-commercial use.</p>
       <p>This tool is intended to assist analysis, not replace it. Findings should always be reviewed by a qualified professional.</p>
 
-      <h3>Links</h3>
+      <h3>Feedback</h3>
       <div class="about-links">
-        <a href="https://visuals-toolset.pages.dev" target="_blank" rel="noopener noreferrer">Visuals Toolset</a>
-        <a href="https://github.com/patrickdell/forensics-toolset" target="_blank" rel="noopener noreferrer">Source code on GitHub</a>
-        <a href="https://patrickdell.ca" target="_blank" rel="noopener noreferrer">patrickdell.ca</a>
+        <p>Have a suggestion to improve or add to this page? <a href="mailto:newsroomai@globeandmail.com">Send feedback</a></p>
       </div>
     </div>
   </div>

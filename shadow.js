@@ -14,6 +14,11 @@ let selectedVector = null;
 let currentColour = '#ffff50';
 let currentSize   = 4;
 
+/** Read-only snapshot of drawn vectors, for other tools (e.g. Sun Solver) to consume. */
+export function getVectors() {
+  return vectors;
+}
+
 export function initShadow() {
   document.getElementById('shadow-clear-btn').addEventListener('click', clearVectors);
   document.getElementById('shadow-undo-btn').addEventListener('click', undoVector);
