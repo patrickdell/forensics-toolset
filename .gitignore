@@ -1,0 +1,8 @@
+
+# Local Claude Code skill-cache artifacts (materialize in cwd, not project content)
+/context7/
+/dockerfile-generator/
+/markdown-fetch/
+/ast-grep/
+/chrome-devtools/
+/.playwright-mcp/
