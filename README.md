@@ -41,12 +41,6 @@ Drop or browse an image to begin. The Home panel includes a 30-second gut check 
 
 ---
 
-## Feedback
-
-Have a suggestion to improve or add to this tool? Email [newsroomai@globeandmail.com](mailto:newsroomai@globeandmail.com).
-
----
-
 ## Tech stack
 
 Vanilla ES modules, no bundler, no framework. Two dependencies are loaded at runtime from the jsDelivr CDN — a network request is made when the page first loads, but no image data is ever sent externally:
